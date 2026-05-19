@@ -176,10 +176,16 @@ function deleteAccountConfirm(account) {
 
 async function handleDeleteConfirm() {
   if (deletingAccount.value) {
-    await accountStore.deleteAccount(deletingAccount.value.id)
+    try {
+      await accountStore.deleteAccount(deletingAccount.value.id)
+      showDeleteConfirm.value = false
+      deletingAccount.value = null
+    } catch (err) {
+      const msg = err?.response?.data?.message || '删除失败，请稍后重试'
+      error.value = msg
+      showDeleteConfirm.value = false
+    }
   }
-  showDeleteConfirm.value = false
-  deletingAccount.value = null
 }
 
 onMounted(() => {

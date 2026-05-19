@@ -86,4 +86,7 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
             @Param("categoryId") Long categoryId,
             @Param("startDate") LocalDate startDate, 
             @Param("endDate") LocalDate endDate);
+
+    // 统计指定账户的交易记录数
+    long countByAccountId(Long accountId);
 }
