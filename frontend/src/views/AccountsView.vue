@@ -103,6 +103,7 @@
       cancelText="取消"
       @confirm="handleDeleteConfirm"
     />
+    <div v-if="deleteError" class="delete-error-toast" @animationend="deleteError = ''">{{ deleteError }}</div>
   </div>
 </template>
 
@@ -118,6 +119,7 @@ const editingAccount = ref(null)
 const error = ref('')
 const showDeleteConfirm = ref(false)
 const deletingAccount = ref(null)
+const deleteError = ref('')
 
 const accounts = computed(() => accountStore.accounts)
 
@@ -171,15 +173,22 @@ async function handleSubmit() {
 
 function deleteAccountConfirm(account) {
   deletingAccount.value = account
+  deleteError.value = ''
   showDeleteConfirm.value = true
 }
 
 async function handleDeleteConfirm() {
   if (deletingAccount.value) {
-    await accountStore.deleteAccount(deletingAccount.value.id)
+    try {
+      await accountStore.deleteAccount(deletingAccount.value.id)
+    } catch (e) {
+      deleteError.value = e.message
+      return
+    }
   }
   showDeleteConfirm.value = false
   deletingAccount.value = null
+  deleteError.value = ''
 }
 
 onMounted(() => {
@@ -315,5 +324,28 @@ onMounted(() => {
   margin-bottom: 1rem;
   font-size: 0.875rem;
   text-align: center;
+}
+
+.delete-error-toast {
+  position: fixed;
+  top: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #fee2e2;
+  color: #ef4444;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-lg);
+  font-size: 0.875rem;
+  font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  z-index: 1000;
+  animation: fadeInOut 3s ease-in-out forwards;
+}
+
+@keyframes fadeInOut {
+  0% { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+  15% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  85% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-10px); }
 }
 </style>
