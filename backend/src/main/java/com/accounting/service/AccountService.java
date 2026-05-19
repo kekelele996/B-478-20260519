@@ -6,6 +6,7 @@ import com.accounting.entity.User;
 import com.accounting.exception.BusinessException;
 import com.accounting.exception.ResourceNotFoundException;
 import com.accounting.repository.AccountRepository;
+import com.accounting.repository.TransactionRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +27,9 @@ public class AccountService {
 
     @Autowired
     private AccountRepository accountRepository;
+
+    @Autowired
+    private TransactionRepository transactionRepository;
 
     /**
      * 初始化默认账户
@@ -123,6 +127,10 @@ public class AccountService {
 
         if (account.getIsDefault()) {
             throw new BusinessException("默认账户不能删除");
+        }
+
+        if (transactionRepository.existsByAccountId(accountId)) {
+            throw new BusinessException("该账户已有交易记录，不能删除");
         }
 
         accountRepository.delete(account);

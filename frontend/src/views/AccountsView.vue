@@ -1,5 +1,8 @@
 <template>
   <div class="accounts-page">
+    <div v-if="deleteError" class="error-banner" @click="deleteError = ''">
+      ⚠️ {{ deleteError }}
+    </div>
     <div class="page-header">
       <h1 class="page-title">账户管理</h1>
       <button class="btn btn-primary" @click="showModal = true">➕ 添加账户</button>
@@ -116,6 +119,7 @@ const accountStore = useAccountStore()
 const showModal = ref(false)
 const editingAccount = ref(null)
 const error = ref('')
+const deleteError = ref('')
 const showDeleteConfirm = ref(false)
 const deletingAccount = ref(null)
 
@@ -176,7 +180,10 @@ function deleteAccountConfirm(account) {
 
 async function handleDeleteConfirm() {
   if (deletingAccount.value) {
-    await accountStore.deleteAccount(deletingAccount.value.id)
+    const result = await accountStore.deleteAccount(deletingAccount.value.id)
+    if (!result.success) {
+      deleteError.value = result.message
+    }
   }
   showDeleteConfirm.value = false
   deletingAccount.value = null
@@ -188,6 +195,19 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.error-banner {
+  background-color: #fef2f2;
+  color: #dc2626;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-lg);
+  margin-bottom: 1rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .accounts-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));

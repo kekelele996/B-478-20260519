@@ -30,8 +30,14 @@ export const useAccountStore = defineStore('account', () => {
   }
 
   async function deleteAccount(id) {
-    await api.delete(`/accounts/${id}`)
-    await fetchAccounts()
+    try {
+      await api.delete(`/accounts/${id}`)
+      await fetchAccounts()
+      return { success: true }
+    } catch (error) {
+      const message = error.response?.data?.message || '删除账户失败'
+      return { success: false, message }
+    }
   }
 
   return {
